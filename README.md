@@ -49,9 +49,12 @@ From there, any Telegraf output works: InfluxDB, PostgreSQL/TimescaleDB, MQTT, P
 
 keypulse reads the keyboards and mice in `/dev/input`, so your user must be in the `input` group (`sudo usermod -aG input $USER`, then sign in again). Note that any program running as your user can then read key presses too. The foreground application, the cursor position, the clipboard and lock counts come from KDE Plasma: keypulse loads a small KWin script that reports to it over the session bus, and listens to the screen-locker and Klipper signals. Elsewhere, only keys, clicks, wheel and mouse travel are counted.
 
+Download `keypulse-<version>-linux-amd64.tar.gz` from the [latest release](https://github.com/jonathan-gtd/keypulse/releases/latest) (or build it with `go build ./cmd/keypulse`), then:
+
 ```
-go build -trimpath -ldflags "-s -w -X main.version=0.7.0" -o ~/.local/bin/keypulse ./cmd/keypulse
-cp packaging/linux/keypulse.service ~/.config/systemd/user/
+tar -xzf keypulse-*-linux-amd64.tar.gz && cd keypulse-*-linux-amd64
+install -Dm755 keypulse ~/.local/bin/keypulse
+install -Dm644 keypulse.service ~/.config/systemd/user/keypulse.service
 systemctl --user enable --now keypulse.service
 ```
 
@@ -152,7 +155,7 @@ GOOS=windows GOARCH=amd64 go build -ldflags "-H=windowsgui" -o keypulse.exe ./cm
 GOOS=linux GOARCH=amd64 go build -o keypulse ./cmd/keypulse
 ```
 
-`go test ./...` runs on any platform. Releases are built by GitHub Actions from a `v*` tag, installer included ([Inno Setup](https://jrsoftware.org/isinfo.php)).
+`go test ./...` runs on any platform. Releases are built by GitHub Actions from a `v*` tag: the Windows installer ([Inno Setup](https://jrsoftware.org/isinfo.php)) and executable, and a Linux archive (static binary, systemd user service, example configuration).
 
 ## License
 

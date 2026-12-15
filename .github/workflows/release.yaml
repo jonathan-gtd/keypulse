@@ -8,7 +8,33 @@ permissions:
   contents: write
 
 jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          NAME="keypulse-$VERSION-linux-amd64"
+          mkdir -p "dist/$NAME"
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o "dist/$NAME/keypulse" ./cmd/keypulse
+          cp packaging/linux/keypulse.service config.example.yaml LICENSE README.md "dist/$NAME/"
+          tar -C dist -czf "dist/$NAME.tar.gz" "$NAME"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: dist/*.tar.gz
+
   release:
+    needs: linux
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -34,12 +60,17 @@ jobs:
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" installer\keypulse.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: linux
+          path: dist
+
       - name: Assets
         shell: bash
         run: |
           cd dist
           cp keypulse.exe "keypulse-$VERSION-windows-amd64.exe"
-          sha256sum "keypulse-$VERSION-setup.exe" "keypulse-$VERSION-windows-amd64.exe" > SHA256SUMS.txt
+          sha256sum "keypulse-$VERSION-setup.exe" "keypulse-$VERSION-windows-amd64.exe" "keypulse-$VERSION-linux-amd64.tar.gz" > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Publish
@@ -49,4 +80,5 @@ jobs:
         run: |
           awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {p=1; next} /^## \[/ {p=0} p' CHANGELOG.md > notes.md
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md \
-            "dist/keypulse-$VERSION-setup.exe" "dist/keypulse-$VERSION-windows-amd64.exe" dist/SHA256SUMS.txt
+            "dist/keypulse-$VERSION-setup.exe" "dist/keypulse-$VERSION-windows-amd64.exe" \
+            "dist/keypulse-$VERSION-linux-amd64.tar.gz" dist/SHA256SUMS.txt

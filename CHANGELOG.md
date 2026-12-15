@@ -4,6 +4,7 @@
 
 Added
 - **Linux (KDE Plasma, Wayland).** Keys, clicks, wheel and mouse travel are read from `/dev/input` (evdev); the foreground application, the cursor position (`cursor_m`, heatmap, pointer held by a game), the screen layout, clipboard changes and screen locks come from KDE Plasma through a small KWin script and the session bus. Key names, categories and hands are the same as on Windows, with letters following the keyboard layout (`us`, `fr`; new `keyboard_layout` setting, read from the KDE settings by default). Tray icon (StatusNotifierItem), single instance, lowest priority, and a systemd user service in `packaging/linux/`.
+- Releases include `keypulse-<version>-linux-amd64.tar.gz`: a static binary, the systemd user service and the example configuration.
 
 ## [0.6.0] - 2026-10-20
 

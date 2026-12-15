@@ -49,9 +49,12 @@ Ensuite, n'importe quelle sortie Telegraf convient : InfluxDB, PostgreSQL/Timesc
 
 keypulse lit les claviers et souris dans `/dev/input` : votre utilisateur doit être dans le groupe `input` (`sudo usermod -aG input $USER`, puis reconnectez-vous). Tout programme lancé sous votre utilisateur peut alors lire les frappes lui aussi. L'application au premier plan, la position du curseur, le presse-papiers et le verrouillage viennent de KDE Plasma : keypulse charge un petit script KWin qui lui écrit sur le bus de session, et écoute les signaux du verrouillage d'écran et de Klipper. Ailleurs, seuls les touches, clics, molette et déplacements de la souris sont comptés.
 
+Téléchargez `keypulse-<version>-linux-amd64.tar.gz` depuis la [dernière version](https://github.com/jonathan-gtd/keypulse/releases/latest) (ou construisez-le avec `go build ./cmd/keypulse`), puis :
+
 ```
-go build -trimpath -ldflags "-s -w -X main.version=0.7.0" -o ~/.local/bin/keypulse ./cmd/keypulse
-cp packaging/linux/keypulse.service ~/.config/systemd/user/
+tar -xzf keypulse-*-linux-amd64.tar.gz && cd keypulse-*-linux-amd64
+install -Dm755 keypulse ~/.local/bin/keypulse
+install -Dm644 keypulse.service ~/.config/systemd/user/keypulse.service
 systemctl --user enable --now keypulse.service
 ```
 
