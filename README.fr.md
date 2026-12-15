@@ -15,7 +15,7 @@ envoyés à Telegraf ou InfluxDB, affichés dans Grafana. Comme WhatPulse, sans 
 
 ---
 
-[WhatPulse](https://whatpulse.org) et [MouseTracks](https://github.com/huntfx/MouseTracks) montrent comment vous utilisez clavier et souris, mais gardent les données dans leur application ou leur cloud. keypulse est un petit agent Windows qui fait le comptage et confie les chiffres à ce que vous faites déjà tourner — Telegraf, InfluxDB, TimescaleDB, Grafana.
+[WhatPulse](https://whatpulse.org) et [MouseTracks](https://github.com/huntfx/MouseTracks) montrent comment vous utilisez clavier et souris, mais gardent les données dans leur application ou leur cloud. keypulse est un petit agent pour Windows et Linux (KDE Plasma) qui fait le comptage et confie les chiffres à ce que vous faites déjà tourner — Telegraf, InfluxDB, TimescaleDB, Grafana.
 
 - ⌨️ **Touches, clics, raccourcis, molette, distance et temps actif**, chaque minute — trajet du curseur en vrais mètres, sans DPI à saisir.
 - 🪟 **Par application** — combien vous tapez dans votre éditeur, cliquez dans votre jeu, et combien de temps chacune est au premier plan.
@@ -45,6 +45,18 @@ Ensuite, n'importe quelle sortie Telegraf convient : InfluxDB, PostgreSQL/Timesc
 
 **3. Cliquez sur l'icône** dans la barre des tâches pour ouvrir la page d'état et vérifier que les chiffres montent.
 
+### Linux (KDE Plasma, Wayland)
+
+keypulse lit les claviers et souris dans `/dev/input` : votre utilisateur doit être dans le groupe `input` (`sudo usermod -aG input $USER`, puis reconnectez-vous). Tout programme lancé sous votre utilisateur peut alors lire les frappes lui aussi. L'application au premier plan, la position du curseur, le presse-papiers et le verrouillage viennent de KDE Plasma : keypulse charge un petit script KWin qui lui écrit sur le bus de session, et écoute les signaux du verrouillage d'écran et de Klipper. Ailleurs, seuls les touches, clics, molette et déplacements de la souris sont comptés.
+
+```
+go build -trimpath -ldflags "-s -w -X main.version=0.7.0" -o ~/.local/bin/keypulse ./cmd/keypulse
+cp packaging/linux/keypulse.service ~/.config/systemd/user/
+systemctl --user enable --now keypulse.service
+```
+
+Configuration dans `~/.config/keypulse/config.yaml`, journal dans `~/.cache/keypulse/keypulse.log`. Les lettres sont nommées selon la disposition du clavier des réglages KDE (`us` et `fr` sont connues) : les données sont les mêmes que sous Windows avec le même clavier.
+
 ---
 
 ## Configuration
@@ -67,6 +79,7 @@ Ensuite, n'importe quelle sortie Telegraf convient : InfluxDB, PostgreSQL/Timesc
 | `output.url` | `udp://127.0.0.1:8094` | `udp://` (Telegraf), `http(s)://` (listener Telegraf, InfluxDB 2) |
 | `output.token` | | Jeton InfluxDB |
 | `host` | nom de l'ordinateur | Valeur du tag `host` |
+| `keyboard_layout` | réglage du bureau | Linux seulement : disposition pour nommer les lettres (`us`, `fr`) |
 
 Relancez keypulse après une modification : quittez-le depuis l'icône, puis relancez-le depuis le menu Démarrer.
 

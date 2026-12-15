@@ -1,0 +1,15 @@
+# systemd user service: starts keypulse with the graphical session.
+# Install: copy to ~/.config/systemd/user/, then
+#   systemctl --user enable --now keypulse.service
+[Unit]
+Description=keypulse — keyboard and mouse statistics
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/keypulse
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=graphical-session.target

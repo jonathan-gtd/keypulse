@@ -25,6 +25,7 @@ type Config struct {
 	Clipboard   bool          `yaml:"clipboard"`
 	SessionLock bool          `yaml:"session_lock"`
 	MouseDPI    float64       `yaml:"mouse_dpi"`
+	Layout      string        `yaml:"keyboard_layout"`
 	Heatmap     Heatmap       `yaml:"heatmap"`
 	Output      Output        `yaml:"output"`
 	Tray        Tray          `yaml:"tray"`
@@ -73,7 +74,8 @@ func Default() Config {
 	}
 }
 
-// DefaultPath is %APPDATA%\keypulse\config.yaml on Windows.
+// DefaultPath is %APPDATA%\keypulse\config.yaml on Windows,
+// ~/.config/keypulse/config.yaml on Linux.
 func DefaultPath() string {
 	dir, err := os.UserConfigDir()
 	if err != nil {
@@ -82,7 +84,8 @@ func DefaultPath() string {
 	return filepath.Join(dir, "keypulse", "config.yaml")
 }
 
-// DefaultLogPath is %LOCALAPPDATA%\keypulse\keypulse.log on Windows.
+// DefaultLogPath is %LOCALAPPDATA%\keypulse\keypulse.log on Windows,
+// ~/.cache/keypulse/keypulse.log on Linux.
 func DefaultLogPath() string {
 	dir, err := os.UserCacheDir()
 	if err != nil {

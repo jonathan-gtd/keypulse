@@ -15,7 +15,7 @@ sent to Telegraf or InfluxDB, charted in Grafana. Like WhatPulse, without the cl
 
 ---
 
-[WhatPulse](https://whatpulse.org) and [MouseTracks](https://github.com/huntfx/MouseTracks) show how you use your keyboard and mouse, but keep the data in their own app or cloud. keypulse is a small Windows agent that does the counting and hands the numbers to the stack you already run — Telegraf, InfluxDB, TimescaleDB, Grafana.
+[WhatPulse](https://whatpulse.org) and [MouseTracks](https://github.com/huntfx/MouseTracks) show how you use your keyboard and mouse, but keep the data in their own app or cloud. keypulse is a small agent for Windows and Linux (KDE Plasma) that does the counting and hands the numbers to the stack you already run — Telegraf, InfluxDB, TimescaleDB, Grafana.
 
 - ⌨️ **Keys, clicks, shortcuts, wheel, mouse travel and active time**, every minute — cursor distance in real meters, no DPI to enter.
 - 🪟 **Per application** — how much you type in your editor, click in your game, and how long each one is in front.
@@ -45,6 +45,18 @@ From there, any Telegraf output works: InfluxDB, PostgreSQL/TimescaleDB, MQTT, P
 
 **3. Click the tray icon** to open the status page and check the numbers are moving.
 
+### Linux (KDE Plasma, Wayland)
+
+keypulse reads the keyboards and mice in `/dev/input`, so your user must be in the `input` group (`sudo usermod -aG input $USER`, then sign in again). Note that any program running as your user can then read key presses too. The foreground application, the cursor position, the clipboard and lock counts come from KDE Plasma: keypulse loads a small KWin script that reports to it over the session bus, and listens to the screen-locker and Klipper signals. Elsewhere, only keys, clicks, wheel and mouse travel are counted.
+
+```
+go build -trimpath -ldflags "-s -w -X main.version=0.7.0" -o ~/.local/bin/keypulse ./cmd/keypulse
+cp packaging/linux/keypulse.service ~/.config/systemd/user/
+systemctl --user enable --now keypulse.service
+```
+
+The configuration lives in `~/.config/keypulse/config.yaml`, the log in `~/.cache/keypulse/keypulse.log`. Letters are named after the keyboard layout of the KDE settings (`us` and `fr` are known), so the data matches what Windows reports on the same keyboard.
+
 ---
 
 ## Configuration
@@ -67,6 +79,7 @@ From there, any Telegraf output works: InfluxDB, PostgreSQL/TimescaleDB, MQTT, P
 | `output.url` | `udp://127.0.0.1:8094` | `udp://` (Telegraf), `http(s)://` (Telegraf listener, InfluxDB 2) |
 | `output.token` | | InfluxDB token |
 | `host` | computer name | Value of the `host` tag |
+| `keyboard_layout` | desktop setting | Linux only: layout used to name letters (`us`, `fr`) |
 
 Restart keypulse after a change: quit it from the tray icon, then start it again from the Start menu.
 
@@ -111,7 +124,9 @@ keypulse is meant to run while you play.
 - **No polling.** The foreground application comes from a Windows event; the cursor position is read at most 10 times a second, and only after the mouse moved.
 - **No allocation per event**, one small network packet per interval.
 
-Measured on an i9-14900KF over 30 seconds of ordinary mouse use, start-up included: 0.6 % of one core (0.02 % of the whole CPU) and about 17 MB of memory.
+On Linux, keypulse reads a copy of the kernel input events (evdev), runs at the lowest priority (nice 19), and receives the cursor position from KWin at most every 25 ms.
+
+Measured on Windows on an i9-14900KF over 30 seconds of ordinary mouse use, start-up included: 0.6 % of one core (0.02 % of the whole CPU) and about 17 MB of memory.
 
 ---
 
@@ -134,6 +149,7 @@ Go 1.24 or later:
 
 ```
 GOOS=windows GOARCH=amd64 go build -ldflags "-H=windowsgui" -o keypulse.exe ./cmd/keypulse
+GOOS=linux GOARCH=amd64 go build -o keypulse ./cmd/keypulse
 ```
 
 `go test ./...` runs on any platform. Releases are built by GitHub Actions from a `v*` tag, installer included ([Inno Setup](https://jrsoftware.org/isinfo.php)).

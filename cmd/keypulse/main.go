@@ -198,6 +198,7 @@ func run() error {
 			CellSize:     cfg.Heatmap.CellSize,
 			Clipboard:    cfg.Clipboard,
 			Session:      cfg.SessionLock,
+			Layout:       cfg.Layout,
 			OnEndSession: func() { a.flush(time.Now()) },
 		})
 		if err != nil {

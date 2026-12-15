@@ -10,6 +10,10 @@ type Options struct {
 	Clipboard bool // count clipboard updates (the content is never read)
 	Session   bool // count session locks and unlocks
 
+	// Layout is the keyboard layout used to name letters on Linux (us, fr);
+	// empty means the one of the desktop settings. Windows uses its own.
+	Layout string
+
 	// OnEndSession is called when the user signs out or Windows shuts down,
 	// so that the last partial period can be sent.
 	OnEndSession func()

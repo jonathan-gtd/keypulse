@@ -1,4 +1,5 @@
-# keypulse configuration — %APPDATA%\keypulse\config.yaml
+# keypulse configuration — %APPDATA%\keypulse\config.yaml on Windows,
+# ~/.config/keypulse/config.yaml on Linux.
 # Every setting is optional: without this file, keypulse reports once a
 # minute to a Telegraf socket_listener on udp://127.0.0.1:8094.
 
@@ -34,6 +35,10 @@ session_lock: true
 # desk is reported too. The cursor distance on screen (cursor_m) is always
 # reported and needs no setting.
 mouse_dpi: 0
+
+# Linux only: keyboard layout used to name letters (us, fr). Empty: the
+# layout of the KDE settings. Windows always uses its active layout.
+# keyboard_layout: fr
 
 # Where the cursor goes and where you click, on a grid of cell_size pixels.
 heatmap:
